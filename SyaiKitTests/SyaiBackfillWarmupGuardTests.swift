@@ -88,10 +88,7 @@ final class SyaiWarmupReadingTests: XCTestCase {
         XCTAssertEqual(lastWarmupIndex(offset: 62), 28, "V1.7 mapping")
     }
 
-    /// Backfill must never request a record ingest would drop. The clamp is one
-    /// index conservative on the V1.7 mapping — it skips index 29, a real
-    /// post-warmup reading — which costs nothing, because the first grid index
-    /// at or after either boundary is 30 either way.
+    /// The conservative clamp skips index 29 on V1.7 to stay safe on both mappings.
     func testBackfillClampNeverRequestsAWarmupRecord() {
         let firstRequestable = SyaiCGMManager.firstBackfillableSequence(preheatDuration: preheat)
         XCTAssertEqual(firstRequestable, 30)

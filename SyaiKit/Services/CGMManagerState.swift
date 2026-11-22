@@ -14,7 +14,7 @@ public struct CGMManagerState: RawRepresentable, Equatable {
     public var sensors = SyaiSensorStore()
 
     public var latestReadingTimestamp: Date?
-    public var lastGridSequence: UInt16?
+    public var lastSequence: UInt16?
 
     /// The sensor's own elapsed-seconds field for the newest live record, and
     /// the wall-clock instant that record arrived. Sensor age is
@@ -51,7 +51,7 @@ public struct CGMManagerState: RawRepresentable, Equatable {
 
     public mutating func resetSensorSession() {
         latestReadingTimestamp = nil
-        lastGridSequence = nil
+        lastSequence = nil
         latestElapsedSeconds = nil
         latestElapsedReceivedAt = nil
         latestSample = nil
@@ -70,7 +70,7 @@ public struct CGMManagerState: RawRepresentable, Equatable {
             self.sensors = sensors
         }
         latestReadingTimestamp = rawValue["latestReadingTimestamp"] as? Date
-        lastGridSequence = (rawValue["lastGridSequence"] as? Int).map { UInt16(clamping: $0) }
+        lastSequence = ((rawValue["lastSequence"] as? Int) ?? (rawValue["lastGridSequence"] as? Int)).map { UInt16(clamping: $0) }
         latestElapsedSeconds = rawValue["latestElapsedSeconds"] as? Double
         latestElapsedReceivedAt = rawValue["latestElapsedReceivedAt"] as? Date
         if let latestRaw = rawValue["latestSample"] as? [String: Any] {
@@ -116,7 +116,7 @@ public struct CGMManagerState: RawRepresentable, Equatable {
         var raw: RawValue = [:]
         raw["sensors"] = sensors.rawValue
         raw["latestReadingTimestamp"] = latestReadingTimestamp
-        raw["lastGridSequence"] = lastGridSequence.map { Int($0) }
+        raw["lastSequence"] = lastSequence.map { Int($0) }
         raw["latestElapsedSeconds"] = latestElapsedSeconds
         raw["latestElapsedReceivedAt"] = latestElapsedReceivedAt
         raw["latestSample"] = latestSample?.rawValue
@@ -160,7 +160,7 @@ public struct CGMManagerState: RawRepresentable, Equatable {
             "* peripheralID: \(String(describing: peripheralID))",
             "* activatedAt: \(String(describing: activatedAt))",
             "* latestReadingTimestamp: \(String(describing: latestReadingTimestamp))",
-            "* lastGridSequence: \(String(describing: lastGridSequence))",
+            "* lastSequence: \(String(describing: lastSequence))",
             "* latestElapsedSeconds: \(String(describing: latestElapsedSeconds))",
             "* activeDuration: \(String(describing: activeDuration))",
             "* sensorHistory.count: \(sensors.history().count)",

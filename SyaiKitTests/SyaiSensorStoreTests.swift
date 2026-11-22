@@ -173,13 +173,13 @@ final class SyaiSensorStoreTests: XCTestCase {
             peripheralID: UUID(),
             activatedAt: Date(timeIntervalSince1970: 1_720_000_000)
         )
-        state.lastGridSequence = 42
+        state.lastSequence = 42
 
         let restored = CGMManagerState(rawValue: state.rawValue)
         XCTAssertEqual(restored?.mac, "001122334455") // the index survives
         XCTAssertNil(restored?.peripheralID, "records aren't in rawState anymore")
         XCTAssertNil(restored?.activatedAt, "records aren't in rawState anymore")
-        XCTAssertEqual(restored?.lastGridSequence, 42) // unrelated field, unaffected
+        XCTAssertEqual(restored?.lastSequence, 42) // unrelated field, unaffected
     }
 
     /// The realistic path: a bare rawValue round trip followed by merging in

@@ -23,10 +23,24 @@ final class SyaiSensorSessionResetTests: XCTestCase {
         )
     }
 
+    func testLegacyWatermarkMigratesToNewKey() throws {
+        let state = try XCTUnwrap(CGMManagerState(rawValue: ["lastGridSequence": 30265]))
+        XCTAssertEqual(state.lastSequence, 30265)
+        XCTAssertEqual(state.rawValue["lastSequence"] as? Int, 30265)
+        XCTAssertNil(state.rawValue["lastGridSequence"])
+        XCTAssertEqual(CGMManagerState(rawValue: state.rawValue)?.lastSequence, 30265)
+    }
+
+    func testNewWatermarkTakesPrecedenceIncludingZero() {
+        let state = CGMManagerState(rawValue: ["lastSequence": 0, "lastGridSequence": 100])
+        XCTAssertEqual(state?.lastSequence, 0)
+        XCTAssertNil(CGMManagerState(rawValue: [:])?.lastSequence)
+    }
+
     func testResetClearsEveryPerSensorField() {
         var state = CGMManagerState()
         state.latestReadingTimestamp = Date()
-        state.lastGridSequence = 30265
+        state.lastSequence = 30265
         state.latestElapsedSeconds = 1_209_600
         state.latestElapsedReceivedAt = Date()
         state.latestSample = sample()
@@ -44,7 +58,7 @@ final class SyaiSensorSessionResetTests: XCTestCase {
         state.resetSensorSession()
 
         XCTAssertNil(state.latestReadingTimestamp)
-        XCTAssertNil(state.lastGridSequence)
+        XCTAssertNil(state.lastSequence)
         XCTAssertNil(state.latestElapsedSeconds)
         XCTAssertNil(state.latestElapsedReceivedAt)
         XCTAssertNil(state.latestSample)
